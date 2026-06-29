@@ -67,7 +67,7 @@ const Landing = () => {
               </div>
               <div><span className="prompt">$</span> dsa learn two-sum</div>
               <div className="text-zinc-500">→ topic: Arrays · Easy</div>
-              <div className="mt-2"><span className="prompt">$</span> ai-tutor "explain hint"</div>
+              <div className="mt-2"><span className="prompt">$</span> ai-tutor &quot;explain hint&quot;</div>
               <div className="text-zinc-300">
                 <span className="text-klein">tutor:</span> use a hash map.
               </div>
@@ -103,7 +103,7 @@ const Landing = () => {
       {/* ============ FEATURES (Tetris bento) ============ */}
       <section className="max-w-7xl mx-auto px-6 lg:px-10 py-20">
         <div className="mb-12 max-w-2xl">
-          <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500">— what's inside</div>
+          <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500">— what&apos;s inside</div>
           <h2 className="font-heading font-bold text-3xl sm:text-4xl mt-3 tracking-tight">
             Built the way SDETs actually learn.
           </h2>

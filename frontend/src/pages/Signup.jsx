@@ -53,7 +53,7 @@ const Signup = () => {
             <li>• 14 topics, beginner to pro</li>
             <li>• In-browser code editor</li>
             <li>• Streaming AI tutor included</li>
-            <li>• Progress tracking that's actually useful</li>
+            <li>• Progress tracking that&apos;s actually useful</li>
           </ul>
         </div>
         <div className="text-xs font-mono text-zinc-600">// no credit card · no spam</div>

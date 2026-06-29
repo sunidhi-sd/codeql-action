@@ -47,7 +47,6 @@ const Problem = () => {
     debounceRef.current = setTimeout(() => {
       saveCode({ topic_slug: slug, problem_title: problem.title, code }).catch(() => {});
     }, 800);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
 
   if (!topic || !problem) return <div className="p-10 text-sm font-mono text-zinc-500" data-testid="problem-loading">Loading…</div>;

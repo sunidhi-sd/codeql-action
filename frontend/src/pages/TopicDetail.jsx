@@ -100,7 +100,7 @@ const TopicDetail = () => {
         {/* LESSONS */}
         <TabsContent value="lessons" className="mt-8 space-y-10">
           {topic.lessons.map((l, i) => (
-            <article key={i} className="border border-zinc-200 bg-white p-6 lg:p-10" data-testid={`lesson-${i}`}>
+            <article key={l.title} className="border border-zinc-200 bg-white p-6 lg:p-10" data-testid={`lesson-${i}`}>
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500">
@@ -132,7 +132,7 @@ const TopicDetail = () => {
         <TabsContent value="practice" className="mt-8 space-y-3">
           {topic.problems.map((p, i) => (
             <Link
-              key={i}
+              key={p.title}
               to={`/topics/${slug}/problem/${i}`}
               data-testid={`problem-link-${i}`}
               className="flex items-center justify-between p-5 border border-zinc-200 bg-white hover:bg-zinc-50 transition-colors group"
@@ -173,7 +173,7 @@ const TopicDetail = () => {
           {topic.quiz.map((q, i) => {
             const st = quizState[i] || {};
             return (
-              <div key={i} className="border border-zinc-200 bg-white p-6" data-testid={`quiz-q-${i}`}>
+              <div key={q.question} className="border border-zinc-200 bg-white p-6" data-testid={`quiz-q-${i}`}>
                 <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500 mb-2">Question {i + 1}</div>
                 <div className="font-heading font-bold text-lg tracking-tight mb-4">{q.question}</div>
                 <div className="space-y-2">
@@ -183,7 +183,7 @@ const TopicDetail = () => {
                     const showWrong = st.submitted && selected && oi !== q.answer;
                     return (
                       <button
-                        key={oi}
+                        key={opt}
                         onClick={() => !st.submitted && setQuizState((s) => ({ ...s, [i]: { ...s[i], selected: oi } }))}
                         disabled={st.submitted}
                         data-testid={`quiz-${i}-option-${oi}`}

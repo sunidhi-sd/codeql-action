@@ -1,0 +1,45 @@
+{
+  "summary": "Regression verification after code-review fixes (XSS sanitizer, stable React keys, JSX escapes). 11 of 12 review items PASS. Backend not retested (per main-agent note, 13/13 PASS in iter_1; no backend changes this iter). Frontend: Login, Dashboard (Test User + 14 topic cards across Beginner/Intermediate/Pro), Topic Detail (/topics/arrays with 3 tabs), Lessons (sanitized markdown renders: h3=3, strong=5, li=5, code=1), Practice (5 problems with companies AMAZON/GOOGLE/APPLE/MICROSOFT/ADOBE), Quiz (select+submit shows explanation block), Problem page (sanitized markdown, code editor, hint/solution toggles, mark-solved), Floating AI Tutor (now bottom-left, opens Sheet without overlap, streams >150 chars in <25s), /tutor full page (streaming + history persists across reload — verified user+assistant content reloaded with 'recursion' string intact), Logout (lands on /login, protected /dashboard redirects to /login). TopicDetail key-prop fixes verified — no duplicate-key warnings from TopicDetail. ONE NEW REGRESSION found: AITutor.jsx still triggers 'Each child in a list should have a unique key prop. Check the render method of AITutor' because send() appends messages without an id (key={m.id} becomes undefined for new user + streaming assistant entries).",
+  "backend_issues": { "critical": [], "minor": [] },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "AITutor (floating panel)",
+        "issue": "React duplicate-key warning surfaces every time a user sends a message in the floating tutor Sheet. In /app/frontend/src/components/AITutor.jsx send() (line 42) appends `{ role: 'user', content: text }` and `{ role: 'assistant', content: '' }` WITHOUT an `id`. The render uses `key={m.id}` (line 101), so both new entries get key=undefined, colliding with each other (and with any subsequent send). Console message: \"Each child in a list should have a unique 'key' prop. ... Check the render method of `AITutor`.\" The sister file TutorPage.jsx already does this correctly (`id: newId()` is assigned in its send()).",
+        "selector": "[data-testid=\"tutor-messages\"]",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Logout flow",
+        "issues": [
+          "Spec said logout should return to '/' (landing). Actual behavior: clicking nav-logout-btn navigates directly to '/login'. Functionally fine (user is signed out, protected routes still redirect), but mismatches the stated regression item. Trivial — choose to update the spec or change navigate('/') in Header."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Fix AITutor.jsx send(): assign newId() to the user message and the empty assistant message when appending them. Apply same pattern already used in TutorPage.jsx lines 56-57. Example: setMessages((m) => [...m, { id: newId(), role: 'user', content: text }, { id: newId(), role: 'assistant', content: '' }]);",
+    "Optional: align logout target route with stated spec — currently lands on /login, spec mentioned '/'."
+  ],
+  "critical_code_review_comments": [
+    "AITutor.jsx line 42: new messages pushed without `id` field even though render uses `key={m.id}`. This is exactly the kind of stable-key issue iteration 2 was supposed to eliminate; the fix was applied to TutorPage but missed in AITutor's send() handler.",
+    "AITutor.jsx line 60 (onError) uses next[next.length - 1].id which itself can be undefined if send() previously appended an id-less entry — secondary symptom of the same root cause.",
+    "Lessons/Problems/Quiz rendering in TopicDetail.jsx now uses content-derived keys (title/question/opt) — works for current static data but if two lessons or two options ever share identical strings they will collide. Consider `${i}-${l.title}` for defence-in-depth.",
+    "sanitize.js correctly allow-lists safe tags; no `a`/`img`/`script` permitted — good. All four files (AITutor, TutorPage, TopicDetail, Problem) route dangerouslySetInnerHTML through sanitize() — verified."
+  ],
+  "updated_files": [],
+  "success_rate": { "backend": "100% (not re-run; 13/13 from iter_1)", "frontend": "92% (11/12 regression items, 1 React warning)" },
+  "test_credentials": "test@example.com / test123 (seeded). EMERGENT_LLM_KEY configured. Streaming verified live.",
+  "seed_data_creation": "None — reused seeded test user.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Only outstanding frontend item: React duplicate-key warning from /app/frontend/src/components/AITutor.jsx send() — add `id: newId()` to both pushed objects. Backend (13/13 from iter_1) untouched; do not re-run unless server.py changed. Streaming tutor works end-to-end (both floating Sheet and /tutor page); history persists across reload (verified user+assistant text after F5). Tutor button no longer collides with Emergent badge — moved to bottom-6 left-6 z-[60]. All sanitize.js consumers render expected HTML elements (h3/strong/li/code) — no XSS regression.",
+  "rca_of_the_issue": "AITutor floating-panel key warning RCA: send() in /app/frontend/src/components/AITutor.jsx pushes two new message objects without an `id` property; the list render keys on `m.id`, so both objects yield key=undefined and React reports the duplicate-key violation. The fix already exists in the sibling TutorPage.jsx (uses newId() helper at top of file and inside send). Reproduction: login → open floating AI Tutor → send any message → observe console warning. Mitigation: change AITutor.jsx line 42 to `setMessages((m) => [...m, { id: newId(), role: 'user', content: text }, { id: newId(), role: 'assistant', content: '' }]);` (newId helper already imported at line 18)."
+}
