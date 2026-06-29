@@ -1,0 +1,36 @@
+{
+  "summary": "Focused re-verification of the AITutor.jsx send() id-assignment fix from iteration 2. Logged in as test@example.com, opened the floating AI Tutor Sheet, sent two consecutive messages, and captured every console event. Result: ZERO React duplicate-key warnings and ZERO AITutor-mentioning warnings across the full flow. Both assistant replies streamed in: first reply >80 chars, second reply >95 chars (both well within 25s). Bubble count = 5 (1 greeting + 2 user + 2 streaming assistants) matching the expected message sequence. Regression spot-check on /topics/arrays Lessons tab: sanitized markdown still renders headings (h3=3), bold (strong=5), and lists (li=4); code block visible in screenshot. Two pre-existing non-blocking Radix Sheet warnings ('Missing Description or aria-describedby={undefined} for {DialogContent}') are unrelated to the AITutor fix and were already present in earlier iterations.",
+  "backend_issues": { "critical": [], "minor": [] },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "AITutor Sheet (floating panel)",
+        "issues": [
+          "Minor a11y warning — Radix DialogContent has no Description/aria-describedby. Not new; carry-over from prior iteration. Easy fix: pass `aria-describedby` or add a <SheetDescription> to SheetHeader."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/test_reports/iteration_3.json"
+  ],
+  "action_items": [
+    "Optional: add <SheetDescription> (or aria-describedby) to AITutor's SheetHeader to silence the Radix DialogContent a11y warning."
+  ],
+  "critical_code_review_comments": [
+    "AITutor.jsx send() now correctly assigns id: newId() to both pushed objects (user + streaming assistant). Render still keys on m.id at line 105 — verified no duplicate-key warnings during two consecutive sends.",
+    "newId helper (line 18) uses Date.now() + Math.random() — collision probability is effectively zero for human-paced send rates; acceptable.",
+    "onError handler (line 64) preserves next[next.length-1].id, so the error path no longer creates an id-less entry either — fix is consistent across happy and error paths.",
+    "Pre-existing non-blocking warning: Radix DialogContent missing Description. Not introduced by this fix; consider addressing in a future polish pass."
+  ],
+  "updated_files": [],
+  "success_rate": { "backend": "not retested (per main-agent note, 13/13 from iter_1)", "frontend": "100% (1/1 targeted regression item passing; no duplicate-key warning; streaming OK; lessons markdown still renders)" },
+  "test_credentials": "test@example.com / test123 (seeded)",
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Iteration 3 was a focused verification of the AITutor send() id-assignment fix. Confirmed clean: no React key warnings, streaming works for 2 consecutive messages, sanitized markdown regression on /topics/arrays still passes (h3=3, strong=5, li=4). Only outstanding cosmetic item is the unrelated Radix Sheet 'Missing Description' a11y warning. Backend untouched; do not re-run unless server.py changes. The Sheet panel occupies the right side of the viewport and Playwright may report tutor-input/tutor-send-btn as 'outside viewport' depending on viewport width — workaround used: dispatch click via page.evaluate and set textarea value via the React native setter to fire onChange; this avoids playwright's bbox check while still exercising the real send() handler.",
+  "rca_of_the_issue": "Iter-2 root cause was AITutor.jsx send() pushing new message objects without an `id`, while the render keys on m.id (line 105). Both new objects therefore received key=undefined and React emitted 'Each child in a list should have a unique key prop'. Iter-3 verification confirms send() now assigns id: newId() to both pushed objects (lines 44-45). Two consecutive sends produced 5 distinct bubbles and 0 duplicate-key warnings in the captured console stream — bug fully resolved."
+}

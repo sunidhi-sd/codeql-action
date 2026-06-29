@@ -39,7 +39,11 @@ const AITutor = ({ context }) => {
     const text = input.trim();
     if (!text || streaming) return;
     setInput("");
-    setMessages((m) => [...m, { role: "user", content: text }, { role: "assistant", content: "" }]);
+    setMessages((m) => [
+      ...m,
+      { id: newId(), role: "user", content: text },
+      { id: newId(), role: "assistant", content: "" },
+    ]);
     setStreaming(true);
 
     await streamTutor({
