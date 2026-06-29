@@ -82,11 +82,23 @@ const Problem = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 border border-zinc-200">
         {/* LEFT: problem */}
         <div className="bg-white p-6 lg:p-8 lg:border-r lg:border-zinc-200" data-testid="problem-pane">
-          <div className="flex items-center gap-3 mb-3">
+          <div className="flex items-center gap-3 mb-3 flex-wrap">
             <span className={`text-xs font-mono uppercase tracking-wider px-2 py-1 border ${DIFF_COLORS[problem.difficulty]}`}>
               {problem.difficulty}
             </span>
             <Badge variant="outline" className="rounded-sm font-mono text-[10px]">{topic.title}</Badge>
+            {problem.companies?.length > 0 && (
+              <div className="flex flex-wrap gap-1.5" data-testid="problem-companies">
+                {problem.companies.map((c) => (
+                  <span
+                    key={c}
+                    className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 bg-klein text-white"
+                  >
+                    {c}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
           <h1 className="font-heading font-black text-3xl tracking-tighter" data-testid="problem-title">{problem.title}</h1>
 

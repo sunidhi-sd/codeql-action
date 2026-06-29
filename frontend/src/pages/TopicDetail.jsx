@@ -136,16 +136,28 @@ const TopicDetail = () => {
               data-testid={`problem-link-${i}`}
               className="flex items-center justify-between p-5 border border-zinc-200 bg-white hover:bg-zinc-50 transition-colors group"
             >
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 min-w-0">
                 <span className="font-mono text-zinc-400 text-sm">{String(i + 1).padStart(2, "0")}</span>
-                <div>
+                <div className="min-w-0">
                   <div className="font-heading font-bold text-lg tracking-tight">{p.title}</div>
                   <div className="text-xs text-zinc-500 mt-0.5 line-clamp-1 max-w-2xl">
                     {p.statement.split("\n")[0]}
                   </div>
+                  {p.companies?.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-2" data-testid={`problem-companies-${i}`}>
+                      {p.companies.map((c) => (
+                        <span
+                          key={c}
+                          className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 bg-zinc-100 border border-zinc-200 text-zinc-700"
+                        >
+                          {c}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 shrink-0">
                 <span className={`text-xs font-mono uppercase tracking-wider px-2 py-1 border ${DIFF_COLORS[p.difficulty]}`}>
                   {p.difficulty}
                 </span>

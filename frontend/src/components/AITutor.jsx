@@ -73,7 +73,7 @@ const AITutor = ({ context }) => {
       <SheetTrigger asChild>
         <Button
           data-testid="open-tutor-btn"
-          className="fixed bottom-6 right-6 z-40 h-14 px-5 rounded-sm bg-klein hover:bg-klein-hover text-white shadow-lg"
+          className="fixed bottom-6 left-6 z-[60] h-14 px-5 rounded-sm bg-klein hover:bg-klein-hover text-white shadow-lg"
         >
           <Sparkles className="w-4 h-4 mr-2" /> Ask AI Tutor
         </Button>

@@ -16,6 +16,23 @@ from starlette.middleware.cors import CORSMiddleware
 
 from auth import create_access_token, get_current_user, hash_password, verify_password
 from content import TOPICS
+from content_extra import EXISTING_PROBLEM_COMPANIES, EXTRA_PROBLEMS
+
+
+# Merge company tags onto existing problems + append extra company-tagged problems.
+_TOPIC_BY_SLUG = {t["slug"]: t for t in TOPICS}
+for (slug, title), companies in EXISTING_PROBLEM_COMPANIES.items():
+    topic = _TOPIC_BY_SLUG.get(slug)
+    if not topic:
+        continue
+    for p in topic["problems"]:
+        if p["title"] == title:
+            p["companies"] = companies
+            break
+for slug, problems in EXTRA_PROBLEMS.items():
+    topic = _TOPIC_BY_SLUG.get(slug)
+    if topic:
+        topic["problems"].extend(problems)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
