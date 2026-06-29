@@ -1,0 +1,48 @@
+{
+  "summary": "First-run e2e of DSA Master SDET. Backend pytest suite: 13/13 PASS including SSE streaming via Emergent LLM. Frontend e2e: 9/10 critical flows PASS (Landing, Signup, Login, Dashboard with stats and 14 topics across Beginner/Intermediate/Pro, Topic Arrays detail, Mark lesson read, Quiz select+submit+explanation, Problem editor with hint/solution/mark-solved, AI Tutor /tutor page with live SSE streaming, Logout + protected-route redirect to /login). Only failure: AI Tutor floating sliding-panel (open-tutor-btn) is overlapped by the Emergent badge which intercepts pointer events, so the Radix Sheet never opens (aria-expanded stays false).",
+  "backend_issues": { "critical": [], "minor": [] },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "AITutor floating button",
+        "issue": "The fixed bottom-right 'Ask AI Tutor' button (data-testid=open-tutor-btn) is overlapped/intercepted by the 'Made with Emergent' badge (id=emergent-badge) which is also fixed bottom-right. Playwright reports: '<a id=\"emergent-badge\"> intercepts pointer events'. Even with force-click, the Radix Sheet never opens (aria-expanded stays false, tutor-panel/tutor-input never render). Real users on smaller screens or near the corner will not be able to click the tutor button reliably.",
+        "selector": "[data-testid=\"open-tutor-btn\"]",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Floating UI",
+        "issues": [
+          "Two fixed bottom-right elements (Ask AI Tutor button at bottom-6 right-6 z-40 and Emergent badge) collide; move the tutor button to bottom-left, increase its z-index above the badge, or shift it up (e.g. bottom-24) so users can reach it."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Reposition or raise z-index of the AITutor floating button (open-tutor-btn) so it isn't intercepted by the Emergent badge. E.g. move to bottom-left (left-6) or set className 'z-[60]' and add margin-bottom so they don't overlap. After fix, verify the Sheet opens (data-state=open on trigger) and tutor-input becomes visible."
+  ],
+  "critical_code_review_comments": [
+    "server.py: tutor history endpoint sorts using sort('created_at', 1) — created_at is an ISO string. Lexicographic sort happens to be correct for UTC ISO, but consider storing datetimes natively for safer ordering.",
+    "server.py: tutor_chat does not validate session_id format; safe for now but consider a Pydantic regex constraint.",
+    "auth.py: bcrypt.hashpw uses default gensalt rounds (12) — acceptable.",
+    "Frontend AITutor.jsx: 'Ask AI Tutor' button is fixed bottom-6 right-6 z-40 — colliding with the Emergent badge causing the documented bug.",
+    "Dashboard.jsx: useEffect calls listTopics() and getProgress() without loading skeleton — there is a brief flash where the dashboard shows '0 topics' (caused the misleading first screenshot). Minor UX nit.",
+    "Problem.jsx: 'Run' button is intentionally mocked (runMock) — clearly labeled in toast, fine for MVP."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (new)"
+  ],
+  "success_rate": { "backend": "100%", "frontend": "90%" },
+  "test_credentials": "Seed user test@example.com / test123 (per /app/memory/test_credentials.md). E2E tests also create unique e2e_test_<ts>@example.com / test123456 users per run.",
+  "seed_data_creation": "Created a 'Test User' (test@example.com / test123) during UI debug run if it did not already exist.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend is fully green (13/13). The only frontend regression is the floating tutor button being intercepted by the Emergent badge. The /tutor page works perfectly and validates streaming SSE end-to-end (assistant text length >200 chars within 25s). When retesting after fix, just verify: click open-tutor-btn (without force) -> wait for [data-testid=tutor-input] visible -> send 'Explain Big-O briefly' -> assert [data-testid=tutor-messages] inner_text length > 200 within ~25s. Reuse /app/backend/tests/backend_test.py for regression.",
+  "rca_of_the_issue": "Root cause for tutor-panel failure: AITutor.jsx renders SheetTrigger Button with className 'fixed bottom-6 right-6 z-40'. The Emergent platform injects an <a id='emergent-badge'> element also pinned to the bottom-right with higher effective stacking. Playwright trace shows 'emergent-badge intercepts pointer events'. With force=True the click event registers on the badge instead, so the Radix Sheet never toggles (aria-expanded remains 'false'; tutor-panel/tutor-input never mount). Reproduction: login -> click open-tutor-btn -> sheet does not open. Mitigation: in /app/frontend/src/components/AITutor.jsx change className to e.g. 'fixed bottom-24 right-6 z-[60]' or 'fixed bottom-6 left-6 z-40' so the button no longer collides with the badge."
+}
