@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, ChevronRight, Code2, BookOpen, ClipboardCheck } from "lucide-react";
 import AITutor from "@/components/AITutor";
 import { renderMarkdown } from "@/lib/md";
+import { sanitize } from "@/lib/sanitize";
 import { toast } from "sonner";
 
 const DIFF_COLORS = {
@@ -117,7 +118,7 @@ const TopicDetail = () => {
                   <CheckCircle2 className="w-4 h-4 mr-1.5" /> Mark as read
                 </Button>
               </div>
-              <div className="markdown" dangerouslySetInnerHTML={{ __html: renderMarkdown(l.content) }} />
+              <div className="markdown" dangerouslySetInnerHTML={{ __html: sanitize(renderMarkdown(l.content)) }} />
               {l.code_example && (
                 <pre className="terminal mt-4 p-4 overflow-x-auto">
                   <code>{l.code_example}</code>

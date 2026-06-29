@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ChevronLeft, Lightbulb, Eye, Save, CheckCircle2, Play } from "lucide-react";
 import AITutor from "@/components/AITutor";
 import { renderMarkdown } from "@/lib/md";
+import { sanitize } from "@/lib/sanitize";
 import { toast } from "sonner";
 
 const DIFF_COLORS = {
@@ -102,7 +103,7 @@ const Problem = () => {
           </div>
           <h1 className="font-heading font-black text-3xl tracking-tighter" data-testid="problem-title">{problem.title}</h1>
 
-          <div className="markdown mt-6" dangerouslySetInnerHTML={{ __html: renderMarkdown(problem.statement) }} />
+          <div className="markdown mt-6" dangerouslySetInnerHTML={{ __html: sanitize(renderMarkdown(problem.statement)) }} />
 
           <div className="mt-8 space-y-3">
             <Button

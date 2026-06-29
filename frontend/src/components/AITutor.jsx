@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Bot, Send, Sparkles, User } from "lucide-react";
 import { streamTutor } from "@/lib/api";
 import { renderMarkdown } from "@/lib/md";
+import { sanitize } from "@/lib/sanitize";
 
 const sessionId = () => {
   let s = localStorage.getItem("tutor_sid");
@@ -14,10 +15,13 @@ const sessionId = () => {
   return s;
 };
 
+const newId = () => `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
 const AITutor = ({ context }) => {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([
     {
+      id: newId(),
       role: "assistant",
       content:
         "Hi! I'm your DSA tutor. Ask me to **explain a concept**, give **hints on a problem**, or walk through **time/space complexity**. I keep things simple — and SDET-relevant.",
@@ -53,7 +57,7 @@ const AITutor = ({ context }) => {
       onError: (e) => {
         setMessages((m) => {
           const next = [...m];
-          next[next.length - 1] = { role: "assistant", content: `_Sorry — tutor error: ${e.message}_` };
+          next[next.length - 1] = { id: next[next.length - 1].id, role: "assistant", content: `_Sorry — tutor error: ${e.message}_` };
           return next;
         });
         setStreaming(false);
@@ -94,7 +98,7 @@ const AITutor = ({ context }) => {
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-4 space-y-4" data-testid="tutor-messages">
           {messages.map((m, i) => (
-            <div key={i} className={`flex gap-2 ${m.role === "user" ? "justify-end" : ""}`}>
+            <div key={m.id} className={`flex gap-2 ${m.role === "user" ? "justify-end" : ""}`}>
               {m.role === "assistant" && (
                 <div className="w-7 h-7 shrink-0 bg-zinc-950 flex items-center justify-center">
                   <Bot className="w-4 h-4 text-white" />
@@ -108,7 +112,7 @@ const AITutor = ({ context }) => {
                 {m.role === "assistant" ? (
                   <div
                     className="markdown text-sm [&_p]:mb-2 [&_h3]:text-base [&_h3]:mt-2"
-                    dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content || "") }}
+                    dangerouslySetInnerHTML={{ __html: sanitize(renderMarkdown(m.content || "")) }}
                   />
                 ) : (
                   <span>{m.content}</span>

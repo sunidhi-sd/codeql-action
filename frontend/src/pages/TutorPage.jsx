@@ -3,6 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Bot, Send, Sparkles, User } from "lucide-react";
 import { streamTutor, tutorHistory } from "@/lib/api";
 import { renderMarkdown } from "@/lib/md";
+import { sanitize } from "@/lib/sanitize";
+
+const newId = () => `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
 const sessionId = () => {
   let s = localStorage.getItem("tutor_sid");
@@ -23,10 +26,11 @@ const TutorPage = () => {
     tutorHistory(sessionId())
       .then((hist) => {
         if (hist?.length) {
-          setMessages(hist.map((h) => ({ role: h.role, content: h.content })));
+          setMessages(hist.map((h) => ({ id: newId(), role: h.role, content: h.content })));
         } else {
           setMessages([
             {
+              id: newId(),
               role: "assistant",
               content:
                 "Welcome! I'm your DSA tutor. Try things like:\n\n- **Explain how binary search works**\n- **Give me a hint for the Two Sum problem**\n- **Why is my for-loop O(n²)?**\n- **Compare BFS and DFS for SDET interviews**",
@@ -35,7 +39,7 @@ const TutorPage = () => {
         }
       })
       .catch(() =>
-        setMessages([{ role: "assistant", content: "Hello! Ask anything about DSA." }])
+        setMessages([{ id: newId(), role: "assistant", content: "Hello! Ask anything about DSA." }])
       );
   }, []);
 
@@ -47,7 +51,11 @@ const TutorPage = () => {
     const text = input.trim();
     if (!text || streaming) return;
     setInput("");
-    setMessages((m) => [...m, { role: "user", content: text }, { role: "assistant", content: "" }]);
+    setMessages((m) => [
+      ...m,
+      { id: newId(), role: "user", content: text },
+      { id: newId(), role: "assistant", content: "" },
+    ]);
     setStreaming(true);
     await streamTutor({
       sessionId: sessionId(),
@@ -65,7 +73,7 @@ const TutorPage = () => {
       onError: (e) => {
         setMessages((m) => {
           const next = [...m];
-          next[next.length - 1] = { role: "assistant", content: `_Sorry — tutor error: ${e.message}_` };
+          next[next.length - 1] = { id: next[next.length - 1].id, role: "assistant", content: `_Sorry — tutor error: ${e.message}_` };
           return next;
         });
         setStreaming(false);
@@ -88,7 +96,7 @@ const TutorPage = () => {
       <div className="border border-zinc-200 bg-white flex flex-col h-[68vh]">
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-5 space-y-4" data-testid="tutorpage-messages">
           {messages.map((m, i) => (
-            <div key={i} className={`flex gap-3 ${m.role === "user" ? "justify-end" : ""}`}>
+            <div key={m.id} className={`flex gap-3 ${m.role === "user" ? "justify-end" : ""}`}>
               {m.role === "assistant" && (
                 <div className="w-8 h-8 shrink-0 bg-zinc-950 flex items-center justify-center">
                   <Bot className="w-4 h-4 text-white" />
@@ -100,7 +108,7 @@ const TutorPage = () => {
                 }`}
               >
                 {m.role === "assistant" ? (
-                  <div className="markdown" dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content || "") }} />
+                  <div className="markdown" dangerouslySetInnerHTML={{ __html: sanitize(renderMarkdown(m.content || "")) }} />
                 ) : (
                   m.content
                 )}
