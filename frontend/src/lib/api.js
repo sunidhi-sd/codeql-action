@@ -31,6 +31,7 @@ export const getTopic = (slug) => apiClient.get(`/topics/${slug}`).then((r) => r
 // ---- Progress ----
 export const saveProgress = (payload) => apiClient.post("/progress", payload).then((r) => r.data);
 export const getProgress = () => apiClient.get("/progress").then((r) => r.data);
+export const getStreak = () => apiClient.get("/streak").then((r) => r.data);
 export const saveCode = (payload) => apiClient.post("/code/save", payload).then((r) => r.data);
 export const loadCode = (slug, title) =>
   apiClient.get(`/code/${slug}/${encodeURIComponent(title)}`).then((r) => r.data);

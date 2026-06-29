@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getTopic, loadCode, saveCode, saveProgress } from "@/lib/api";
+import { getTopic, getStreak, loadCode, saveCode, saveProgress } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ChevronLeft, Lightbulb, Eye, Save, CheckCircle2, Play } from "lucide-react";
@@ -61,7 +61,21 @@ const Problem = () => {
         item_id: problem.title,
         code,
       });
-      toast.success("Marked as solved");
+      try {
+        const s = await getStreak();
+        if (s.current_streak > 0) {
+          const flame = "\u{1F525}";
+          toast.success(
+            `Solved! ${flame} ${s.current_streak}-day streak${
+              s.current_streak === s.longest_streak && s.current_streak > 1 ? " — new personal best!" : ""
+            }`
+          );
+        } else {
+          toast.success("Marked as solved");
+        }
+      } catch {
+        toast.success("Marked as solved");
+      }
     } finally {
       setSaving(false);
     }

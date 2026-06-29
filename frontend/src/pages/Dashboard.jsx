@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { getProgress, listTopics } from "@/lib/api";
+import { getProgress, getStreak, listTopics } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import * as Icons from "lucide-react";
@@ -18,6 +18,7 @@ const Dashboard = () => {
   const [topics, setTopics] = useState([]);
   const [summary, setSummary] = useState({});
   const [items, setItems] = useState([]);
+  const [streak, setStreak] = useState({ current_streak: 0, longest_streak: 0, solved_today: false });
 
   useEffect(() => {
     listTopics().then(setTopics);
@@ -25,6 +26,7 @@ const Dashboard = () => {
       setSummary(p.summary || {});
       setItems(p.items || []);
     });
+    getStreak().then(setStreak).catch(() => {});
   }, []);
 
   const grouped = useMemo(() => {
@@ -60,7 +62,8 @@ const Dashboard = () => {
       </div>
 
       {/* Stats row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 border-l border-t border-zinc-200" data-testid="dashboard-stats">
+      <div className="grid grid-cols-2 md:grid-cols-5 border-l border-t border-zinc-200" data-testid="dashboard-stats">
+        <StreakCell streak={streak} />
         <StatCell label="Lessons done" value={`${totals.lessons}/${totals.totalLessons}`} icon={<Icons.BookOpen className="w-4 h-4" />} />
         <StatCell label="Problems solved" value={`${totals.problems}/${totals.totalProblems}`} icon={<Icons.Code2 className="w-4 h-4" />} />
         <StatCell
@@ -104,6 +107,37 @@ const StatCell = ({ label, value, icon }) => (
     <div className="font-heading font-black text-3xl tracking-tighter mt-2">{value}</div>
   </div>
 );
+
+const StreakCell = ({ streak }) => {
+  const n = streak.current_streak || 0;
+  const alive = streak.solved_today;
+  return (
+    <div
+      data-testid="streak-cell"
+      className={`border-r border-b border-zinc-200 p-6 ${
+        n > 0 ? "bg-gradient-to-br from-orange-50 to-amber-50" : "bg-white"
+      }`}
+    >
+      <div className="flex items-center gap-2 text-zinc-500">
+        <Icons.Flame className={`w-4 h-4 ${n > 0 ? "text-orange-500" : ""}`} />
+        <span className="text-[11px] font-mono uppercase tracking-[0.2em]">Streak</span>
+      </div>
+      <div className="font-heading font-black text-3xl tracking-tighter mt-2 flex items-baseline gap-1.5" data-testid="streak-value">
+        {n}
+        <span className="text-xs font-mono font-normal text-zinc-500 tracking-normal">
+          {n === 1 ? "day" : "days"}
+        </span>
+      </div>
+      <div className="text-[10px] font-mono uppercase tracking-[0.15em] text-zinc-500 mt-1">
+        {n === 0
+          ? "solve one to start"
+          : alive
+          ? `best: ${streak.longest_streak}`
+          : "solve today to keep it"}
+      </div>
+    </div>
+  );
+};
 
 const TopicCard = ({ topic, progress }) => {
   const Icon = Icons[topic.icon] || Icons.Box;

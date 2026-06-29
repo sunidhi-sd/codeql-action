@@ -2,7 +2,7 @@
 import logging
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import List, Optional
 
@@ -208,6 +208,59 @@ async def get_progress(current=Depends(get_current_user)):
             if r.get("correct"):
                 by_topic[slug]["quiz_correct"] += 1
     return {"items": rows, "summary": by_topic}
+
+
+def _compute_streak(solved_dates_iso: list[str]) -> dict:
+    """Compute current + longest streak from a list of ISO-date strings (YYYY-MM-DD...)."""
+    if not solved_dates_iso:
+        return {
+            "current_streak": 0,
+            "longest_streak": 0,
+            "last_solved_date": None,
+            "solved_today": False,
+        }
+    days = sorted({s[:10] for s in solved_dates_iso}, reverse=True)
+    today = date.today()
+    today_str = today.isoformat()
+    yesterday_str = (today - timedelta(days=1)).isoformat()
+
+    # Current streak — must include today or yesterday to remain "alive"
+    current = 0
+    if days[0] in (today_str, yesterday_str):
+        prev = date.fromisoformat(days[0])
+        current = 1
+        for d in days[1:]:
+            cur_d = date.fromisoformat(d)
+            if (prev - cur_d).days == 1:
+                current += 1
+                prev = cur_d
+            else:
+                break
+
+    # Longest streak across history (forward scan)
+    asc = sorted({s[:10] for s in solved_dates_iso})
+    longest = 1
+    run = 1
+    for i in range(1, len(asc)):
+        if (date.fromisoformat(asc[i]) - date.fromisoformat(asc[i - 1])).days == 1:
+            run += 1
+            longest = max(longest, run)
+        else:
+            run = 1
+    return {
+        "current_streak": current,
+        "longest_streak": longest,
+        "last_solved_date": days[0],
+        "solved_today": days[0] == today_str,
+    }
+
+
+@api.get("/streak")
+async def get_streak(current=Depends(get_current_user)):
+    rows = await db.progress.find(
+        {"user_id": current["id"], "kind": "problem"}, {"_id": 0, "created_at": 1}
+    ).to_list(5000)
+    return _compute_streak([r["created_at"] for r in rows if r.get("created_at")])
 
 
 @api.post("/code/save")
