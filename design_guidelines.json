@@ -1,0 +1,87 @@
+{
+  "project_name": "SDET DSA Learning Platform",
+  "theme": "Light",
+  "archetype": "4 (Swiss & High-Contrast)",
+  "vibe": "Modern Educational & Developer-Focused",
+  "colors": {
+    "background": "#FFFFFF",
+    "surface": "#F4F4F5",
+    "surface_dark": "#0A0A0A",
+    "border": "#E4E4E7",
+    "border_strong": "#18181B",
+    "text_primary": "#09090B",
+    "text_secondary": "#52525B",
+    "text_inverse": "#FFFFFF",
+    "primary": "#002FA7",
+    "primary_hover": "#001D6C",
+    "accent_success": "#00C853",
+    "accent_warning": "#FFCC00",
+    "accent_error": "#FF3B30"
+  },
+  "typography": {
+    "font_families": {
+      "headings": "'Chivo', sans-serif",
+      "body": "'IBM Plex Sans', sans-serif",
+      "mono": "'JetBrains Mono', monospace"
+    },
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-black tracking-tighter leading-none",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-semibold",
+      "body": "text-base leading-relaxed text-zinc-800",
+      "small": "text-sm text-zinc-500",
+      "overline": "text-xs font-mono uppercase tracking-[0.2em] text-zinc-500"
+    }
+  },
+  "layout": {
+    "spacing_system": "Generous spacing: use p-6, p-8, p-12. Containers with borders MUST have internal padding to prevent collision.",
+    "alignment": "Optical alignment. Never center-align headings by default; use left-alignment to establish a strong structural hierarchy.",
+    "grid_modes": {
+      "landing_page": "MODE A: 'Tetris' Grid (grid-cols-1 md:grid-cols-8 lg:grid-cols-12). Wide gaps (gap-8 or gap-12). Use asymmetry.",
+      "dashboard": "MODE B: 'Control Room' Grid (grid-cols-1 md:grid-cols-3 lg:grid-cols-4). Tight gaps (gap-4 or gap-6). Every pixel utilized, h-full on children."
+    },
+    "surface_strategy": "Grid Borders: Expose the skeleton. Container uses border-collapse style layout. Items have subtle borders (border-r border-b border-border/40). No soft shadows."
+  },
+  "components": {
+    "navigation": "Solid white header with a hard 1px bottom border (border-b border-zinc-200). Links must be visible on desktop. z-50 fixed positioning.",
+    "cards": "Flat background (bg-white or bg-zinc-50), 1px subtle border (border-zinc-200), rounded-none or rounded-sm. NO soft drop shadows.",
+    "buttons": "Square or slight radius (rounded-sm). High contrast. Primary CTA: bg-zinc-950 text-white hover:bg-zinc-800. Accent CTA: bg-[#002FA7] text-white.",
+    "inputs": "Shadcn components heavily customized. rounded-sm, 1px solid border. Focus state MUST use ring-2 ring-[#002FA7].",
+    "code_editor": "Split-pane layout. Left side: Problem description in Light Theme. Right side: Code editor panel in Dark Theme (bg-[#0A0A0A], text-white) to emulate an IDE.",
+    "ai_tutor": "High-contrast sliding panel or persistent sidebar. Distinct UI for AI (light grey bg) vs User (Klein Blue bg, white text)."
+  },
+  "motion_and_interactions": {
+    "hover_states": "ALWAYS explicitly set text color on hover. Example: hover:bg-zinc-950 hover:text-white. Active state must be slightly darker.",
+    "focus_states": "Accessibility first. focus:ring-2 focus:ring-[#002FA7] focus:outline-none focus-visible:ring-[#002FA7].",
+    "transitions": "Crisp and functional. transition-all duration-200 ease-in-out."
+  },
+  "testing": {
+    "attributes": "CRITICAL: All interactive and key informational elements MUST include a 'data-testid' attribute (e.g., data-testid='login-submit-button', data-testid='run-tests-button')."
+  },
+  "media": {
+    "hero_background": {
+      "url": "https://images.unsplash.com/photo-1709626011485-6fe000ea2dbc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHwzfHxhYnN0cmFjdCUyMGdlb21ldHJpYyUyMGRhcmt8ZW58MHx8fHwxNzgyNzYwMDE4fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Abstract geometric dark background. MUST use an overlay (e.g., bg-white/90) if placing dark text over it."
+    },
+    "coding_feature": {
+      "url": "https://images.unsplash.com/photo-1542831371-29b0f74f9713?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHwxfHxzb2Z0d2FyZSUyMGRldmVsb3BlciUyMGNvZGluZ3xlbnwwfHx8fDE3ODI3NjAwMTh8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Developer coding interface. Use in feature sections explaining the in-browser IDE."
+    },
+    "sponsor_slack": {
+      "url": "https://images.unsplash.com/photo-1496200186974-4293800e2c20?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwzfHxjb21wYW55JTIwbG9nb3xlbnwwfHx8fDE3ODI3NjAwMTh8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Slack logo for the 'Trusted by Engineers at' social proof section."
+    }
+  },
+  "icon_library": "lucide-react",
+  "instructions_to_main_agent": [
+    "Install 'lucide-react' for all icon usage.",
+    "Include Google Fonts 'Chivo', 'IBM Plex Sans', and 'JetBrains Mono' in your index.html.",
+    "Apply fonts in tailwind.config.js: fontFamily: { sans: ['IBM Plex Sans', 'sans-serif'], heading: ['Chivo', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] }.",
+    "Do NOT use raw HTML inputs for complex forms (select, datepicker). ALWAYS use Shadcn UI components.",
+    "Customize Shadcn components to match the 'Swiss Brutalist' aesthetic: remove large border radii (use rounded-none or rounded-sm), replace soft shadows with hard borders.",
+    "For the Landing Page, use raw HTML/Tailwind to create the 'Tetris' grid layout. Avoid restrictive pre-built container components that enforce symmetry.",
+    "Ensure 'data-testid' is strictly added to every button, input, and interactive tab.",
+    "Do NOT use 'Inter' for headings. Strictly use the designated 'heading' font (Chivo).",
+    "Keep backgrounds mostly solid white or 10% grey, reserving the deep black (#0A0A0A) EXCLUSIVELY for the code editor pane and terminal-like elements to draw focus."
+  ]
+}
