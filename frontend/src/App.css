@@ -1,0 +1,95 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap");
+
+:root {
+  --hi-bg: #f4f1ec;
+  --hi-ink: #17181a;
+  --hi-muted: #6b6a66;
+  --hi-line: rgba(23, 24, 26, 0.08);
+  --hi-accent: #d94f2b;
+}
+
+.hi-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: clamp(2rem, 6vw, 6rem);
+  background:
+    radial-gradient(1200px 600px at 85% 110%, rgba(217, 79, 43, 0.06), transparent 60%),
+    var(--hi-bg);
+  color: var(--hi-ink);
+  position: relative;
+  overflow: hidden;
+}
+
+.hi-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--hi-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hi-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 30% 50%, black 40%, transparent 80%);
+  pointer-events: none;
+}
+
+.hi-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  animation: hi-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hi-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  transition: background-color 400ms ease, box-shadow 400ms ease;
+}
+
+.hi-dot-idle {
+  background-color: var(--hi-muted);
+  box-shadow: 0 0 0 4px rgba(107, 106, 102, 0.12);
+}
+
+.hi-dot-ok {
+  background-color: var(--hi-accent);
+  box-shadow: 0 0 0 4px rgba(217, 79, 43, 0.18);
+}
+
+.hi-heading {
+  font-family: "Fraunces", serif;
+  font-weight: 400;
+  font-style: normal;
+  font-variation-settings: "opsz" 144;
+  font-size: clamp(7rem, 22vw, 18rem);
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  margin: 0;
+  color: var(--hi-ink);
+}
+
+.hi-subtitle {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hi-muted);
+  margin: 0;
+}
+
+@keyframes hi-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
